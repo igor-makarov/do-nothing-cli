@@ -86,7 +86,8 @@ test "the help desk accepts one question at a time" {
     assert request(["--help", "-v"]) is .Invalid
     provide { std.sys.Stdio.Capture } {
         assert dispatch(request(["--explain"]))? == 0
-        assert std.sys.Stdio.Capture.stdout_text()? == "$QUESTION\n$ANSWER\n"
+        assert std.sys.Stdio.Capture.stdout_text()? ==
+            "What does it do?\nThat's the beauty of it, it doesn't do anything.\n"
     }
 }
 
@@ -99,6 +100,7 @@ test "intake rejects missing, duplicate and overflowing paperwork" {
     assert request(["--dry-run", "--dry-run"]) is .Invalid
     assert request(["--audit"]) is .Invalid
     assert request(["-q", "--json"]) is .Invalid
+    assert request(["-v", "--quiet"]) is .Invalid
     assert request(["--unexpected"]) is .Invalid
     assert request(["some-file"]) is .Invalid
 }
