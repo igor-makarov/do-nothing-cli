@@ -13,6 +13,10 @@ can select a release archive and put `do-nothing` on your path for a single comm
 mise exec github:igor-makarov/do-nothing-cli@0.1.0 -- do-nothing --explain
 ```
 
+Pin the version to install it on release day. By default, mise's
+`minimum_release_age` excludes releases less than 24 hours old from
+`@latest`. For a first release, this can leave no eligible version.
+
 To pin the version and **require** verified GitHub attestations for this and
 future releases, put this in your project's `mise.toml`.
 

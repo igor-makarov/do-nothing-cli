@@ -32,11 +32,11 @@ $ do-nothing | wc -c
 
 ## Convene a meeting
 
-Install the [latest release](https://github.com/igor-makarov/do-nothing-cli/releases/latest)
+Install [v0.1.0](https://github.com/igor-makarov/do-nothing-cli/releases/tag/v0.1.0)
 with [mise](https://mise.jdx.dev/) and call the meeting to order.
 
 ```sh
-mise exec github:igor-makarov/do-nothing-cli@latest -- do-nothing --verbose
+mise exec github:igor-makarov/do-nothing-cli@0.1.0 -- do-nothing --verbose
 ```
 
 The CLI runs on Linux and Windows (x64 and ARM64), macOS 15+ (Apple silicon)

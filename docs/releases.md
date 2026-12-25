@@ -77,16 +77,18 @@ identity. A hosted Linux runner does not execute the Bionic binary. The
 
 Pull requests, pushes to `main` and a manual run of the build workflow exercise
 the build and preflight without publishing. For a release, update the version
-in `dist.toml`, `cli/console.blood` and each `package.blood`. Review the green
+in `dist.toml`, `cli/console.blood` and each `package.blood`. Update the pinned
+mise example and release link in the [README](../README.md). Review the green
 build for the intended commit, then have an authorized maintainer push its
-matching version tag. For example, the first release would use the following.
+matching version tag. For example, a patch release after v0.1.0 could use
+the following commands.
 
 ```sh
-git tag -a v0.1.0 -m "First successful deployment of nothing"
-git push origin refs/tags/v0.1.0
+git tag -a v0.1.1 -m "Maintenance of nothing"
+git push origin refs/tags/v0.1.1
 ```
 
-To recheck that release, select **Verify installers with mise** in Actions
+To recheck the first release, select **Verify installers with mise** in Actions
 and supply `v0.1.0`, or use the GitHub CLI.
 
 ```sh
