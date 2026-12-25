@@ -39,8 +39,10 @@ with [mise](https://mise.jdx.dev/) and call the meeting to order.
 mise exec github:igor-makarov/do-nothing-cli@latest -- do-nothing --verbose
 ```
 
-See [installation and verification](docs/install.md) for pinned releases, GitHub
-attestations, the shell and PowerShell installers, and all 20 Blood targets.
+The CLI runs on Linux and Windows (x64 and ARM64), macOS 15+ (Apple silicon)
+and Android (ARM64). The same kernel also runs in WebAssembly and Apple apps.
+See [installation and verification](docs/install.md) for all 19 targets, pinned
+releases, GitHub attestations and the shell and PowerShell installers.
 
 ### Build from source
 

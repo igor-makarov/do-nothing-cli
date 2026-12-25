@@ -60,7 +60,6 @@ def plan():
 def tests():
     # Host the installers natively even where the compiler only cross-builds.
     run_on = {**CONFIG["github-custom-runners"],
-              "x86_64-apple-darwin": "macos-15-intel",
               "aarch64-pc-windows-msvc": "windows-11-arm"}
     rows = [dict(runner=run_on[t], target=t) for t in CONFIG["targets"]]
     output("matrix", json.dumps({"include": rows}))

@@ -36,7 +36,7 @@ An unmanaged installation places the executable directly in the directory
 you choose and leaves shell profiles alone. Use a new directory to avoid
 overwriting another installation.
 
-### Linux and macOS
+### Linux (x64 and ARM64) and macOS (Apple silicon)
 
 ```sh
 set -e
@@ -97,7 +97,6 @@ is `do-nothing-cli-` followed by the archive suffix in the table.
 | Linux x64, static | `x86_64-unknown-linux-musl` | `x86_64-unknown-linux-musl.tar.gz` |
 | Linux ARM64, static | `aarch64-unknown-linux-musl` | `aarch64-unknown-linux-musl.tar.gz` |
 | macOS 15+ Apple silicon | `macos-arm64` | `aarch64-apple-darwin.tar.gz` |
-| macOS 15+ Intel | `macos-x64` | `x86_64-apple-darwin.tar.gz` |
 | Windows x64, experimental | `windows-x64` | `x86_64-pc-windows-msvc.zip` |
 | Windows ARM64, experimental | `windows-arm64` | `aarch64-pc-windows-msvc.zip` |
 | Android ARM64, API 28+ | `android-arm64` | `aarch64-linux-android.tar.gz` |

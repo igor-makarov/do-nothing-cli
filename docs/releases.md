@@ -28,13 +28,12 @@ signed assets.
    build runners, archive formats and installers. The job checks the version
    across all three Blood packages, the CLI and the pushed tag. A stable tag
    must be exactly `vMAJOR.MINOR.PATCH`.
-2. **Build.** Nine jobs each run `dist build --artifacts local`. Dist calls
+2. **Build.** Eight jobs each run `dist build --artifacts local`. Dist calls
    [ci/build.py](../ci/build.py) with `CARGO_DIST_TARGET`. Blood compiles the CLI
    with `BLOOD_CPU=generic`. The adapter checks the binary format, CPU and Linux
    interpreter policy. Android uses the NDK and the short target `android-arm64`.
    The Linux x64 job also runs the workspace tests with release optimizations
-   and guards. Intel macOS uses `--lto full` so LLVM can resolve references
-   between Blood's diagnostic tables before emitting Mach-O object code.
+   and guards. The macOS archive targets Apple silicon.
 3. **Embed.** [ci/ports.py](../ci/ports.py) runs the two Wasm guests on Node,
    and builds nine Apple library slices with Xcode. Each library must have the
    expected architecture, generated header and public symbol. These targets
