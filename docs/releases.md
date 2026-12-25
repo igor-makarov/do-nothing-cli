@@ -33,7 +33,8 @@ signed assets.
    with `BLOOD_CPU=generic`. The adapter checks the binary format, CPU and Linux
    interpreter policy. Android uses the NDK and the short target `android-arm64`.
    The Linux x64 job also runs the workspace tests with release optimizations
-   and guards.
+   and guards. Intel macOS uses `--lto full` so LLVM can resolve references
+   between Blood's diagnostic tables before emitting Mach-O object code.
 3. **Embed.** [ci/ports.py](../ci/ports.py) runs the two Wasm guests on Node,
    and builds nine Apple library slices with Xcode. Each library must have the
    expected architecture, generated header and public symbol. These targets

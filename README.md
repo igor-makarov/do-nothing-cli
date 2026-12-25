@@ -32,6 +32,18 @@ $ do-nothing | wc -c
 
 ## Convene a meeting
 
+Install the [latest release](https://github.com/igor-makarov/do-nothing-cli/releases/latest)
+with [mise](https://mise.jdx.dev/) and call the meeting to order.
+
+```sh
+mise exec github:igor-makarov/do-nothing-cli@latest -- do-nothing --verbose
+```
+
+See [installation and verification](docs/install.md) for pinned releases, GitHub
+attestations, the shell and PowerShell installers, and all 20 Blood targets.
+
+### Build from source
+
 With [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) and
 Clang 16 or newer, run these commands from the repository root.
 
@@ -40,16 +52,6 @@ blood run nothing.main -- --verbose
 blood build nothing.main --release -o do-nothing
 ./do-nothing --depth 3 --audit 42
 ```
-
-Once a [release](https://github.com/igor-makarov/do-nothing-cli/releases) is published,
-[mise](https://mise.jdx.dev/) can install it without a compiler.
-
-```sh
-mise exec github:igor-makarov/do-nothing-cli@latest -- do-nothing --verbose
-```
-
-See [installation and verification](docs/install.md) for pinned releases, GitHub
-attestations, the shell and PowerShell installers, and all 20 Blood targets.
 
 ## Follow a file
 

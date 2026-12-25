@@ -10,8 +10,11 @@ windows = target.endswith("windows-msvc")
 exe = Path("do-nothing.exe" if windows else "do-nothing")
 blood_target = "android-arm64" if target == "aarch64-linux-android" else target
 env = dict(os.environ, BLOOD_CPU="generic")
+# On Intel macOS, Mach-O cannot subtract a symbol defined in a different
+# object file. Resolve Blood's diagnostic tables together before codegen.
+options = ["--lto", "full"] if target == "x86_64-apple-darwin" else []
 subprocess.run(
-    ["blood", "build", "nothing.main", "--release", "--target", blood_target, "-o", str(exe)],
+    ["blood", "build", "nothing.main", "--release", *options, "--target", blood_target, "-o", str(exe)],
     check=True, env=env,
 )
 

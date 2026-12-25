@@ -1,8 +1,8 @@
 # Receiving department · Installation and verification
 
 To build from a checkout, see [Contributing](../CONTRIBUTING.md). The commands
-below use the first planned release, `v0.1.0`. They require the corresponding
-tag and assets to be [published](https://github.com/igor-makarov/do-nothing-cli/releases).
+below use [v0.1.0](https://github.com/igor-makarov/do-nothing-cli/releases/tag/v0.1.0).
+For another release, substitute its version throughout.
 
 ## With mise
 
