@@ -75,6 +75,15 @@ the expected archive digests. You can also verify any downloaded archive,
 command. In a clean directory containing the full set of assets, verify the
 attestation of `sha256.sum` first, then run `sha256sum -c sha256.sum`.
 
+### With a saved attestation
+
+Each release includes the signed `provenance.sigstore.json` bundle. If the
+attestation service is inaccessible, download the bundle alongside the asset
+and add `--bundle provenance.sigstore.json` to the verification command.
+This verifies the certificate's repository name at signing time. Live verification
+also checks the current GitHub repository identity. A fully offline environment
+needs a separate trusted root as described in the [GitHub CLI manual](https://cli.github.com/manual/gh_attestation_verify).
+
 ## What ships where
 
 This inventory follows the [Blood 0.0.23 target profiles](https://github.com/anomalyco/blood/blob/v0.0.23/docs/targets.md).

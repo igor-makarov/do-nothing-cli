@@ -145,19 +145,31 @@ jobs:
           name: distribution
           path: assets
       - name: Sign provenance for every file, including both installers
+        id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: assets/*
           create-storage-record: false
+      - name: Verify the signed checksum list and retain the proof
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          cp "$BUNDLE" provenance.sigstore.json
+          gh attestation verify assets/sha256.sum --bundle provenance.sigstore.json \
+            --repo "$GITHUB_REPOSITORY" --source-ref "refs/tags/$TAG" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          (cd assets && sha256sum --check sha256.sum)
       - name: Publish the exact files tested in preflight
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
         run: |
-          jq -r '.announcement_github_body' assets/dist-manifest.json > notes.md
-          printf '\n## Embedding and verification\n\n[Apple libraries, WebAssembly and signature checks](https://github.com/%s/blob/%s/docs/install.md)\n' "$GITHUB_REPOSITORY" "$TAG" >> notes.md
+          printf 'What does it do?\n\n[Install with mise, verify signatures or embed the library](https://github.com/%s/blob/%s/docs/install.md)\n\n' "$GITHUB_REPOSITORY" "$TAG" > notes.md
+          jq -r '.announcement_github_body' assets/dist-manifest.json | sed -n '/^## Download /,$p' >> notes.md
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "do-nothing-cli $TAG" --notes-file notes.md assets/*
+            --title "do-nothing-cli $TAG" --notes-file notes.md assets/* provenance.sigstore.json
 
   verify-release:
     needs: [plan, publish]

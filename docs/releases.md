@@ -9,7 +9,7 @@ workflow with a manual entry point for an already published release.
 ## What gets signed
 
 GitHub Actions uses an OIDC identity and [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
-to sign build provenance for every file uploaded by the release job. Subjects
+to sign build provenance for every file in the staged distribution. Subjects
 include the CLI archives, per-archive checksums, two embedding packages, both
 installers, `dist-manifest.json` and `sha256.sum`. Verification can require
 both the signer workflow and the source tag. The signing job receives no
@@ -54,7 +54,9 @@ signed assets.
 6. **Sign and publish.** Only a matching tag push to
    `igor-makarov/do-nothing-cli` reaches this job. It downloads the tested
    artifact without checking out or running application code. `actions/attest`
-   signs the files. `gh release create --verify-tag` publishes those same files.
+   signs the files. The job verifies the checksum list against the resulting
+   attestation, then checks the staged payloads. `gh release create --verify-tag`
+   publishes those same files alongside their proof, `provenance.sigstore.json`.
    All other jobs have read-only repository permissions.
 7. **Inspect the delivery.** The release job explicitly calls the installer
    workflow again. This avoids depending on another workflow starting from an
