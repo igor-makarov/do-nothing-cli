@@ -1,0 +1,80 @@
+namespace nothing
+
+test "a pipe may be trusted with the entire product" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.set_tty(false)
+        assert dispatch(request([]))? == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+        assert std.sys.Stdio.Capture.stderr_text()? == ""
+    }
+}
+
+test "the audience gets the punchline after the minutes" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.set_tty(true)
+        assert dispatch(request([]))? == 0
+        let text = std.sys.Stdio.Capture.stdout_text()?
+        assert text.starts_with("$QUESTION\n")
+        assert text.contains("24 instructions reduced to 0")
+        assert text.ends_with("$ANSWER\n")
+    }
+}
+
+test "quiet suppresses even a live performance" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.set_tty(true)
+        assert dispatch(request(["-q"]))? == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+    }
+}
+
+test "the operator can ask the question directly" {
+    provide { std.sys.Stdio.Capture } {
+        assert dispatch(request(["what does it do?"]))? == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "$ANSWER\n"
+    }
+}
+
+test "invalid paperwork is returned to sender" {
+    provide { std.sys.Stdio.Capture } {
+        assert dispatch(request(["--depth", "65"]))? == 2
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+        assert std.sys.Stdio.Capture.stderr_text()?.contains("1 to 64")
+    }
+    assert request(["--depth", "0"]) is .Invalid
+    assert request(["-v", "--json"]) is .Invalid
+    assert request(["--help", "extra"]) is .Invalid
+}
+
+test "a routing slip can be requested for any single byte" {
+    provide { std.sys.Stdio.Capture } {
+        assert dispatch(request(["--audit", "255", "--depth", "1", "--dry-run"]))? == 0
+        let text = std.sys.Stdio.Capture.stdout_text()?
+        assert text.contains("Routing slip for file 255")
+        assert text.contains("File 255 returned to its original position. 0 instructions rolled back.")
+    }
+    assert request(["--audit", "256"]) is .Invalid
+    assert request(["--audit", "-1"]) is .Invalid
+    assert request(["--audit", "0", "--quiet"]) is .Invalid
+}
+
+test "a reader who has heard enough can close the pipe" {
+    provide { std.sys.Env.Test, std.sys.Stdio.BrokenPipe } {
+        std.sys.Env.Test.push_arg("--json")
+        assert main() == 0
+    }
+}
+
+test "a full output device is a failed delivery" {
+    provide { std.sys.Env.Test, std.sys.Stdio.Full } {
+        std.sys.Env.Test.push_arg("--json")
+        assert main() == 1
+    }
+}
+
+test "the private session succeeds even without space for a receipt" {
+    provide { std.sys.Env.Test, std.sys.Stdio.Full } {
+        std.sys.Env.Test.push_arg("--quiet")
+        assert main() == 0
+    }
+}

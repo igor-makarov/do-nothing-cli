@@ -1,0 +1,34 @@
+namespace inaction
+
+// Replay the original docket for one of the states already checked.
+// The public copy is read-only. It never reaches the executor.
+pub fn replay(r: Receipt, start: u8) -> str {
+    let raw = propose(r.depth)
+    let text = "FORM 0-B   /   Routing slip for file $start\n\n"
+    text.push("  Dept   Motion      Instruction   From    To\n")
+    let file = start
+    for i in 0..raw.len() {
+        let filing = i < r.depth
+        let dept = if filing { i + 1 } else { raw.len() - i }
+        let op = raw[i]
+        let next = apply(op, file)
+        let label = match op {
+            .Forward => "forward "
+            .Backward => "backward"
+            .Exchange => "exchange"
+            .Reflect => "reflect "
+        }
+        text.push("    ")
+        std.text.push_u64_pad_start(mut text, dept, 2, std.text.Char(48))
+        text.push(if filing { "   file        " } else { "   withdraw    " })
+        text.push("$label       ")
+        std.text.push_u64_pad_start(mut text, file.to_u64(), 3, std.text.Char(32))
+        text.push("   ")
+        std.text.push_u64_pad_start(mut text, next.to_u64(), 3, std.text.Char(32))
+        text.push("\n")
+        file = next
+    }
+    let disposition = if r.decision == .Commit { "committed" } else { "rolled back" }
+    text.push("\nFile $file returned to its original position. ${r.remaining} instructions $disposition.\n")
+    text
+}

@@ -1,0 +1,8 @@
+namespace nothing_ports
+
+test "the foreign boundary has a single fail-closed result" {
+    assert certify(0) == 0
+    assert certify(1) == 256
+    assert certify(65) == 0
+    assert certify(4294967295) == 0
+}

@@ -1,0 +1,48 @@
+namespace inaction
+
+pub const STATES: u64 = 256
+
+priv fn execute(plan: Vec<Operation>, initial: u8) -> u8 {
+    let file = initial
+    for step in plan {
+        file = apply(step, file)
+    }
+    file
+}
+
+// The inspector sees both programs, but knows nothing about inverse pairs.
+// An identity program that leaves work on the schedule also fails inspection.
+@derive(Copy, Eq)
+pub enum Finding {
+    Changed { input: u8 }
+    Disagreement { input: u8 }
+    ResidualWork
+}
+
+@derive(Copy, Eq)
+pub struct Refused { reason: Finding }
+
+// A carbon copy of the outcome for every file in the department.
+priv fn tabulate(plan: Vec<Operation>) -> [u8; 256] {
+    let copy: [u8; 256] = [0; 256]
+    for i in 0..STATES { copy[i] = execute(plan, i.to_u8()) }
+    copy
+}
+
+priv fn reconcile(before: [u8; 256], after: [u8; 256]) -> u64
+    fails { Refused } ensures { n => n == STATES } {
+    let checked: u64 = 0
+    for i in 0..STATES {
+        let input = i.to_u8()
+        if before[i] != input { fail Refused { reason: .Changed(input) } }
+        if after[i] != before[i] { fail Refused { reason: .Disagreement(input) } }
+        checked += 1
+    }
+    checked
+}
+
+priv fn inspect(raw: Vec<Operation>, reduced: Vec<Operation>) -> u64 fails { Refused } {
+    let checked = reconcile(tabulate(raw), tabulate(reduced))?
+    if !reduced.is_empty() { fail Refused { reason: .ResidualWork } }
+    checked
+}

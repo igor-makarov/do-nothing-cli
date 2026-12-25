@@ -1,0 +1,45 @@
+namespace inaction
+
+pub const DEFAULT_DEPTH: u64 = 12
+pub const MAX_DEPTH: u64 = 64
+pub type Depth = u64 where self >= 1 && self <= MAX_DEPTH
+
+// One department moves a file between pigeonholes. Its counterpart has
+// the same mandate, but last year's seating chart.
+@derive(Copy, Eq)
+priv enum Operation {
+    Forward
+    Backward
+    Exchange
+    Reflect
+}
+
+priv fn inverse(op: Operation) -> Operation {
+    match op {
+        .Forward => .Backward
+        .Backward => .Forward
+        .Exchange => .Exchange
+        .Reflect => .Reflect
+    }
+}
+
+priv fn apply(op: Operation, file: u8) -> u8 {
+    match op {
+        .Forward => if file == 255 { 0 } else { file + 1 }
+        .Backward => if file == 0 { 255 } else { file - 1 }
+        .Exchange => (file % 16) * 16 + file / 16
+        .Reflect => 255 - file
+    }
+}
+
+priv fn propose(depth: Depth) -> Vec<Operation> {
+    let rota: [Operation; 4] = [.Forward, .Exchange, .Backward, .Reflect]
+    let steps = Vec.with_capacity<Operation>(2 * depth)
+    for i in 0..depth { steps.push(rota[i % 4]) }
+    // Each requisition must contain its own withdrawal, last filed first.
+    for i in 0..depth {
+        let undo = inverse(steps[depth - 1 - i])
+        steps.push(undo)
+    }
+    steps
+}

@@ -1,0 +1,41 @@
+[workspace]
+members = ["dist:."]
+
+[dist]
+cargo-dist-version = "0.34.0"
+ci = ["github"]
+# We run dist directly to test staged installers before granting release permissions.
+allow-dirty = ["ci"]
+installers = ["shell", "powershell"]
+unix-archive = ".tar.gz"
+windows-archive = ".zip"
+checksum = "sha256"
+install-updater = false
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-unknown-linux-musl",
+  "aarch64-unknown-linux-musl",
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
+  "aarch64-linux-android",
+]
+github-attestations = true
+github-attestations-phase = "announce"
+github-release = "announce"
+pr-run-mode = "plan"
+source-tarball = false
+cache-builds = false
+
+[dist.github-custom-runners]
+x86_64-unknown-linux-gnu = "ubuntu-24.04"
+aarch64-unknown-linux-gnu = "ubuntu-24.04-arm"
+x86_64-unknown-linux-musl = "ubuntu-24.04"
+aarch64-unknown-linux-musl = "ubuntu-24.04-arm"
+x86_64-apple-darwin = "macos-15"
+aarch64-apple-darwin = "macos-15"
+x86_64-pc-windows-msvc = "windows-2025"
+aarch64-pc-windows-msvc = "windows-2025"
+aarch64-linux-android = "ubuntu-24.04"

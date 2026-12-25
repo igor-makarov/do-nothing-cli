@@ -1,0 +1,18 @@
+namespace nothing_ports
+
+// A one-function contract for hosts with no console. One report word,
+// zero bytes of payload. Zero signals invalid depth or failed inspection.
+@export("dn_certify")
+pub fn certify(depth: u32) -> u32 {
+    let .Some(layers) = inaction.Depth.check(depth.to_u64()) else { return 0 }
+    let .Ok(r) = try inaction.run(layers, .Commit) else { return 0 }
+    r.checked.to_u32()
+}
+
+// WASI preview 1 gets a one-shot, argument-free invocation.
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let .Ok(r) = try inaction.run(inaction.Depth(inaction.DEFAULT_DEPTH), .Commit)
+        else { return 1 }
+    std.sys.Stdio.write_out(inaction.report(r))?
+    0
+}

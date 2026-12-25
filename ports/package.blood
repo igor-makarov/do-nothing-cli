@@ -1,0 +1,8 @@
+Package {
+    name: "nothing_ports"
+    version: "0.1.0"
+    caps: [.Stdio]
+    entry: "nothing_ports.main"
+    ffi: Ffi { symbols: ["dn_certify"] }
+    deps: [Dep { name: "inaction", caps: [] }]
+}

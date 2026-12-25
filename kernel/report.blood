@@ -1,0 +1,10 @@
+namespace inaction
+
+pub fn report(r: Receipt) -> str {
+    let depth: u64 = r.depth
+    let status = if r.decision == .Commit { "committed" } else { "rolled_back" }
+    let text = "{\"schema\":1,\"status\":\"$status\",\"depth\":$depth,"
+    text.push("\"proposed\":${r.proposed},\"remaining\":${r.remaining},")
+    text.push("\"states_checked\":${r.checked},\"changes\":[]}\n")
+    text
+}

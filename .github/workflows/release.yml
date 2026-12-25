@@ -1,0 +1,169 @@
+name: Build, attest and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python ci/setup.py dist
+      - id: plan
+        run: python ci/release.py plan
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python ci/setup.py
+      - name: Install static musl toolchain
+        if: endsWith(matrix.target, '-musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-dev
+      - name: Test the Blood workspace
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          blood check
+          blood lint
+          blood test --engine native --release --guard
+      - name: Build the native archive with dist
+        env:
+          TARGET: ${{ matrix.target }}
+        run: python ci/release.py local
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            target/distrib/*.tar.gz
+            target/distrib/*.zip
+            target/distrib/*.sha256
+            target/distrib/*-dist-manifest.json
+
+  ports:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { family: wasm, runner: ubuntu-24.04 }
+          - { family: apple, runner: macos-26 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python ci/setup.py blood
+      - if: matrix.family == 'wasm'
+        run: sudo apt-get update && sudo apt-get install -y lld
+      - env:
+          FAMILY: ${{ matrix.family }}
+        run: python ci/ports.py "$FAMILY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-${{ matrix.family }}
+          if-no-files-found: error
+          path: target/ports/*.tar.gz
+
+  stage:
+    needs: [build, ports]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python ci/setup.py dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: built-*
+          path: target/distrib
+          merge-multiple: true
+      - name: Generate dist installers and check the complete inventory
+        run: python ci/release.py stage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distribution
+          path: target/release/*
+          if-no-files-found: error
+
+  preflight:
+    permissions:
+      contents: read
+      attestations: read
+    needs: [plan, stage]
+    uses: ./.github/workflows/installer.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+      staged: true
+
+  publish:
+    # A release can only come from a matching tag push in the canonical repo.
+    if: >-
+      github.repository == 'igor-makarov/do-nothing-cli' &&
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [plan, preflight]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+          path: assets
+      - name: Sign provenance for every file, including both installers
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: assets/*
+          create-storage-record: false
+      - name: Publish the exact files tested in preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          jq -r '.announcement_github_body' assets/dist-manifest.json > notes.md
+          printf '\n## Embedding and verification\n\n[Apple libraries, WebAssembly and signature checks](https://github.com/%s/blob/%s/docs/install.md)\n' "$GITHUB_REPOSITORY" "$TAG" >> notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "do-nothing-cli $TAG" --notes-file notes.md assets/*
+
+  verify-release:
+    needs: [plan, publish]
+    permissions:
+      contents: read
+      attestations: read
+    uses: ./.github/workflows/installer.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}

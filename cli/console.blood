@@ -1,0 +1,69 @@
+namespace nothing
+
+priv const VERSION: str = "0.1.0"
+priv const QUESTION: str = "What does it do?"
+priv const ANSWER: str = "That's the beauty of it, it doesn't do anything."
+priv const HELP: str = """
+    do-nothing  /  Department of Inaction
+
+    Usage: do-nothing [--depth N] [--dry-run] [-q | -v | --json | --audit N | --explain]
+
+    File, withdraw, verify and commit a proposal to change nothing.
+    The proceedings are public on a terminal and confidential in a pipe.
+
+      --depth N       Send the proposal through 1 to 64 departments (default 12)
+      --dry-run       Roll back instead of committing the empty plan
+      --quiet, -q     Convene the entire committee behind closed doors
+      --verbose, -v   Publish the minutes, even in a pipe
+      --json          Issue a certificate, including the complete list of changes
+      --audit N       Replay the original proposal for file 0 to 255
+      --explain       Ask the inventor
+      --help, -h      Read the short form
+      --version, -V   Identify this particular version of nothing
+    """
+
+priv fn minutes(r: inaction.Receipt) -> str {
+    let text = "$QUESTION\n\n"
+    let depth: u64 = r.depth
+    let s = if r.depth == 1 { "" } else { "s" }
+    text.push("  01  Intake         1 change request, $depth department$s\n")
+    text.push("  02  Planning       $depth amendment$s, $depth withdrawal$s\n")
+    text.push("  03  Optimization   ${r.proposed} instructions reduced to ${r.remaining}\n")
+    text.push("  04  Verification   ${r.checked} of ${inaction.STATES} starting states unchanged\n")
+    if r.decision == .Commit {
+        text.push("  05  Deployment     No changes committed successfully.\n")
+    } else {
+        text.push("  05  Rehearsal      Nothing rolled back successfully.\n")
+    }
+    text.push("\n$ANSWER\n")
+    text
+}
+
+priv fn dispatch(command: Command) -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    match command {
+        .Help => std.sys.Stdio.write_out("$HELP\n")?
+        .Version => std.sys.Stdio.write_out("do-nothing $VERSION\n")?
+        .Invalid(reason) => {
+            std.sys.Stdio.eprintln("do-nothing: $reason. Try --help.")
+            return 2
+        }
+        .Answer => std.sys.Stdio.write_out("$ANSWER\n")?
+        .Run(options) => {
+            let .Ok(r) = try inaction.run(options.depth, options.decision) else {
+                std.sys.Stdio.eprintln("do-nothing: change detected. Release withheld.")
+                return 1
+            }
+            match options.display {
+                .Json => std.sys.Stdio.write_out(inaction.report(r))?
+                .Audit(file) => std.sys.Stdio.write_out(inaction.replay(r, file))?
+                .Quiet => ()
+                .Dialogue => std.sys.Stdio.write_out("$QUESTION\n$ANSWER\n")?
+                .Verbose => std.sys.Stdio.write_out(minutes(r))?
+                .Auto => if std.sys.Stdio.is_tty(1) {
+                    std.sys.Stdio.write_out(minutes(r))?
+                }
+            }
+        }
+    }
+    0
+}

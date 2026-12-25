@@ -1,0 +1,12 @@
+.blood/
+/do-nothing
+/do-nothing.exe
+/target/
+/out/
+*.pdb
+*.obj
+*.exp
+*.lib
+*.o
+*.dll
+__pycache__/

@@ -1,0 +1,7 @@
+namespace nothing
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    dispatch(request(std.os.args())) catch {
+        std.sys.IoError { kind, .. } => if kind is .BrokenPipe { 0 } else { 1 }
+    }
+}

@@ -1,0 +1,47 @@
+namespace inaction
+
+@derive(Copy, Eq)
+pub enum Decision { Commit, Rollback }
+
+@derive(Copy, Eq)
+pub struct Receipt {
+    depth: Depth
+    proposed: u64
+    remaining: u64
+    checked: u64
+    decision: Decision
+}
+
+// A prepared change may neither be silently dropped nor committed twice.
+// Keep construction here. Only inspect() can clear a plan for dispatch.
+priv linear struct Prepared {
+    depth: Depth
+    proposed: u64
+    pending: Vec<Operation>
+    checked: u64
+}
+
+priv fn prepare(depth: Depth) -> Prepared fails { Refused } {
+    let raw = propose(depth)
+    let pending = simplify(raw)
+    let checked = inspect(raw, pending)?
+    Prepared { depth, proposed: raw.len(), pending: move pending, checked }
+}
+
+priv fn settle(move job: Prepared, decision: Decision) -> Receipt {
+    let Prepared { depth, proposed, pending, checked } = move job
+    let remaining = pending.len()
+    match decision {
+        .Commit => {
+            // The production executor is deliberately given no outside state.
+            let _ = execute(pending, 0)
+        }
+        .Rollback => pending.clear()
+    }
+    Receipt { depth, proposed, remaining, checked, decision }
+}
+
+pub fn run(depth: Depth, decision: Decision) -> Receipt fails { Refused } {
+    let job = prepare(depth)?
+    settle(move job, decision)
+}

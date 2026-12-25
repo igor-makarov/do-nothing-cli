@@ -1,0 +1,7 @@
+Package {
+    name: "do-nothing-cli"
+    version: "0.1.0"
+    entry: "nothing.main"
+    caps: [.Env, .Stdio]
+    deps: [Dep { name: "inaction", caps: [] }]
+}

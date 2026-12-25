@@ -1,0 +1,14 @@
+namespace inaction
+
+// Local rewriting only. This office has never seen the contents of a file.
+priv fn simplify(plan: Vec<Operation>) -> Vec<Operation> {
+    let stack: Vec<Operation> = []
+    for op in plan {
+        if !stack.is_empty() && stack[stack.len() - 1] == inverse(op) {
+            let _ = stack.pop() ?? op
+        } else {
+            stack.push(op)
+        }
+    }
+    stack
+}

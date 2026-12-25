@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Department of Inaction — Receipt 1",
+  "description": "A completed inspection. The proposed count equals twice the depth, checked separately by the conformance suite.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "status", "depth", "proposed", "remaining", "states_checked", "changes"
+  ],
+  "properties": {
+    "schema": { "const": 1 },
+    "status": { "enum": ["committed", "rolled_back"] },
+    "depth": { "type": "integer", "minimum": 1, "maximum": 64 },
+    "proposed": { "type": "integer", "minimum": 2, "maximum": 128, "multipleOf": 2 },
+    "remaining": { "const": 0 },
+    "states_checked": { "const": 256 },
+    "changes": { "const": [] }
+  }
+}
