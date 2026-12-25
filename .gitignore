@@ -9,4 +9,3 @@
 *.lib
 *.o
 *.dll
-__pycache__/

@@ -107,3 +107,21 @@ test "reduction preserves every short program, including those we would refuse" 
         count *= 4
     }
 }
+
+test "the audit of file 42 shows the actual steps in reverse order" {
+    let r = run(Depth(3), .Commit)?
+    let expected = """
+        FORM 0-B   /   Routing slip for file 42
+
+          Dept   Motion      Instruction   From    To
+            01   file        forward         42    43
+            02   file        exchange        43   178
+            03   file        backward       178   177
+            03   withdraw    forward        177   178
+            02   withdraw    exchange       178    43
+            01   withdraw    backward        43    42
+
+        File 42 returned to its original position. 0 instructions committed.
+        """
+    assert replay(r, 42) == "$expected\n"
+}

@@ -1,0 +1,55 @@
+// Apple app libraries and WebAssembly guests have no native CLI installer.
+fn run(program: str, args: [str]) -> str needs { std.sys.Process }
+    fails { std.sys.IoError, std.sys.Nonzero } {
+    let cmd = std.sys.command(program)
+    for arg in args { std.sys.arg(mut cmd, arg) }
+    cmd.stderr = .Inherit
+    std.sys.Process.run(cmd)?.stdout
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.sys.Nonzero, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() != 1 || (args[0] != "apple" && args[0] != "wasm") {
+            std.sys.Stdio.eprintln("Usage: blood run ci/ports.blood -- apple|wasm")
+            return 2
+        }
+        let name = "do-nothing-${args[0]}"
+        let root = "target/ports/$name"
+        std.sys.Fs.make_dir_all(root)?
+        if args[0] == "wasm" {
+            let _ = run("blood", ["build", "nothing_ports.main", "--release", "--target",
+                                  "wasm32-wasip1", "-o", "$root/do-nothing.wasi.wasm"])?
+            let _ = run("blood", ["build", "nothing_ports", "--release", "--emit", "cdylib",
+                                  "--target", "wasm32-unknown-unknown", "-o", "$root/do-nothing.wasm"])?
+            let output = run("node", ["ci/wasm.mjs", root])?
+            let receipt = std.json.Cursor.new(output)
+            if receipt.field("states_checked")?.as_u64()? != 256 ||
+                receipt.field("remaining")?.as_u64()? != 0 {
+                std.sys.Stdio.eprintln("Unexpected WASI receipt: $output")
+                return 1
+            }
+        } else {
+            for target in [
+                "ios-arm64", "ios-sim-arm64", "maccatalyst-arm64",
+                "tvos-arm64", "tvos-sim-arm64", "visionos-arm64", "visionos-sim-arm64",
+                "watchos-arm64", "watchos-sim-arm64"
+            ] {
+                let dir = "$root/$target"
+                std.sys.Fs.make_dir_all(dir)?
+                let lib = "$dir/libdo-nothing.a"
+                let header = "$dir/do-nothing.h"
+                let _ = run("blood", ["build", "nothing_ports", "--release", "--target", target.clone(),
+                                      "--emit", "staticlib", "--emit-header", header.clone(), "-o", lib.clone()])?
+                let _ = run("xcrun", ["lipo", lib.clone(), "-verify_arch", "arm64"])?
+                let symbols = run("xcrun", ["nm", "-gU", lib])?
+                if !symbols.contains("_dn_certify") || !std.sys.Fs.read_text(header)?.contains("dn_certify(") {
+                    std.sys.Stdio.eprintln("Missing dn_certify export for $target")
+                    return 1
+                }
+            }
+        }
+        let _ = run("tar", ["-czf", "target/ports/$name.tar.gz", "-C", "target/ports", name])?
+        0
+    }
+}

@@ -1,0 +1,36 @@
+// Exercise the installed executable, including all 64 depths in both modes.
+pub fn main() -> u8 fails { std.sys.IoError, std.sys.Nonzero, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() != 1 {
+            std.sys.Stdio.eprintln("Supply the path to the installed do-nothing executable.")
+            return 2
+        }
+        let silent = std.sys.Process.run(std.sys.command(args[0]))?
+        if silent.stdout != "" || silent.stderr != "" { return 1 }
+        for depth in 1..65 {
+            for dry in [false, true] {
+                let cmd = std.sys.command(args[0])
+                cmd.args.push("--json")
+                cmd.args.push("--depth")
+                cmd.args.push("$depth")
+                if dry { cmd.args.push("--dry-run") }
+                let out = std.sys.Process.run(cmd)?
+                let r = std.json.Cursor.new(out.stdout)
+                let expected = if dry { "rolled_back" } else { "committed" }
+                if out.stderr != "" || r.field("schema")?.as_u64()? != 1 ||
+                    r.field("status")?.as_str()? != expected ||
+                    r.field("depth")?.as_u64()? != depth ||
+                    r.field("proposed")?.as_u64()? != 2 * depth ||
+                    r.field("remaining")?.as_u64()? != 0 ||
+                    r.field("states_checked")?.as_u64()? != 256 ||
+                    !r.field("changes")?.decode<Vec<str>>()?.is_empty() {
+                    std.sys.Stdio.eprintln("Unexpected receipt at depth $depth ($expected)")
+                    return 1
+                }
+            }
+        }
+        std.sys.Stdio.write_out("Silent pipe and 128 receipts passed.\n")?
+        0
+    }
+}

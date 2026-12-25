@@ -118,5 +118,5 @@ model to download, or telemetry to opt out of.
 | [Release engineering](docs/releases.md) | How dist, GitHub and mise establish custody of absolutely nothing |
 | [Change request](CONTRIBUTING.md) | How to modify the implementation while preserving its output contract |
 
-The project is written in Blood. Python handles packaging and black-box checks.
-The entire application, including its help desk, runs offline.
+The CLI, build scripts and smoke tests are written in Blood. [dist](https://github.com/axodotdev/cargo-dist)
+packages the releases. The entire application, including its help desk, runs offline.
