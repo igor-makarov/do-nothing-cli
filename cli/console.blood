@@ -1,6 +1,6 @@
 namespace nothing
 
-priv const VERSION: str = "0.1.0"
+priv const VERSION: str = "0.2.0"
 priv const QUESTION: str = "What does it do?"
 priv const ANSWER: str = "That's the beauty of it, it doesn't do anything."
 priv const HELP: str = """

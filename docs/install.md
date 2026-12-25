@@ -1,7 +1,7 @@
 # Receiving department · Installation and verification
 
 To build from a checkout, see [Contributing](../CONTRIBUTING.md). The commands
-below use [v0.1.0](https://github.com/igor-makarov/do-nothing-cli/releases/tag/v0.1.0).
+below use [v0.2.0](https://github.com/igor-makarov/do-nothing-cli/releases/tag/v0.2.0).
 For another release, substitute its version throughout.
 
 ## With mise
@@ -10,7 +10,7 @@ A recent version of [mise](https://mise.jdx.dev/dev-tools/backends/github.html)
 can select a release archive and put `do-nothing` on your path for a single command.
 
 ```sh
-mise exec github:igor-makarov/do-nothing-cli@0.1.0 -- do-nothing --explain
+mise exec github:igor-makarov/do-nothing-cli@0.2.0 -- do-nothing --explain
 ```
 
 Pin the version to install it on release day. By default, mise's
@@ -22,7 +22,7 @@ future releases, put this in your project's `mise.toml`.
 
 ```toml
 [tools."github:igor-makarov/do-nothing-cli"]
-version = "0.1.0"
+version = "0.2.0"
 attestations_since = "0.1.0"
 ```
 
@@ -45,7 +45,7 @@ overwriting another installation.
 ```sh
 set -e
 repo=igor-makarov/do-nothing-cli
-tag=v0.1.0
+tag=v0.2.0
 script=do-nothing-cli-installer.sh
 gh release download "$tag" -R "$repo" -p "$script"
 gh attestation verify "$script" -R "$repo" \
@@ -62,7 +62,7 @@ host glibc is too old.
 
 ```powershell
 $repo = "igor-makarov/do-nothing-cli"
-$tag = "v0.1.0"
+$tag = "v0.2.0"
 $script = "do-nothing-cli-installer.ps1"
 gh release download $tag -R $repo -p $script
 if ($LASTEXITCODE) { throw "Download failed" }
@@ -91,7 +91,7 @@ needs a separate trusted root as described in the [GitHub CLI manual](https://cl
 ## What ships where
 
 This inventory follows the [Blood 0.0.23 target profiles](https://github.com/anomalyco/blood/blob/v0.0.23/docs/targets.md).
-An archive contains a single CLI executable and its README. The native filename
+Each native archive contains one CLI executable and documentation. The filename
 is `do-nothing-cli-` followed by the archive suffix in the table.
 
 | System | Blood target | Archive suffix |

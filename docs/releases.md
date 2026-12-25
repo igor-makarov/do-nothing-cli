@@ -29,7 +29,7 @@ and run `dist generate` to update the workflow.
 
 These checks run against the public release. A failure leaves it visible.
 Investigate before issuing a new patch version. To repeat the checks for an
-existing release, run `gh workflow run installer.yml -f tag=v0.1.0`.
+existing release, run `gh workflow run installer.yml -f tag=v0.2.0`.
 
 ## Publishing
 
@@ -38,13 +38,14 @@ The [test workflow](../.github/workflows/test.yml) runs the Blood tests and
 the 128-case executable check on pull requests and pushes to `main`.
 
 Update the version in `dist.toml`, `cli/console.blood` and the three
-`package.blood` files. Update the README's install command and release link.
-Once the checks pass, tag the intended commit. For example, for version 0.1.1
+`package.blood` files. Update the README and installation examples, then add
+release notes to [the changelog](../CHANGELOG.md). Dist uses them on GitHub.
+Once the checks pass, tag the intended commit. For example, for version 0.2.1
 an authorized maintainer would run
 
 ```sh
-git tag -a v0.1.1 -m "Maintenance of nothing"
-git push origin refs/tags/v0.1.1
+git tag -a v0.2.1 -m "Maintenance of nothing"
+git push origin refs/tags/v0.2.1
 ```
 
 See [installation and verification](install.md) for the signing identity and

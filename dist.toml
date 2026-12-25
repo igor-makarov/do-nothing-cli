@@ -1,7 +1,7 @@
 [package]
 name = "do-nothing-cli"
 description = "A rigorously verified implementation of doing nothing"
-version = "0.1.0"
+version = "0.2.0"
 repository = "https://github.com/igor-makarov/do-nothing-cli"
 binaries = ["do-nothing"]
 build-command = ["blood", "run", "ci/build.blood"]
