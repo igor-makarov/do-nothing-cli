@@ -1,4 +1,4 @@
-// Only the WASI guest writes to stdout. Its host checks the receipt in ports.py.
+// Only the WASI guest writes to stdout. Its host checks the receipt in ports.blood.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

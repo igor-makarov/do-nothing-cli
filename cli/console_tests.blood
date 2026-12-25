@@ -78,3 +78,36 @@ test "the private session succeeds even without space for a receipt" {
         assert main() == 0
     }
 }
+
+test "the help desk accepts one question at a time" {
+    assert request(["-h"]) == .Help
+    assert request(["--version"]) == .Version
+    assert request(["--version", "-q"]) is .Invalid
+    assert request(["--help", "-v"]) is .Invalid
+    provide { std.sys.Stdio.Capture } {
+        assert dispatch(request(["--explain"]))? == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == "$QUESTION\n$ANSWER\n"
+    }
+}
+
+test "intake rejects missing, duplicate and overflowing paperwork" {
+    assert request(["--depth"]) is .Invalid
+    assert request(["--depth", "-1"]) is .Invalid
+    assert request(["--depth", "12x"]) is .Invalid
+    assert request(["--depth", "18446744073709551616"]) is .Invalid
+    assert request(["--depth", "3", "--depth", "3"]) is .Invalid
+    assert request(["--dry-run", "--dry-run"]) is .Invalid
+    assert request(["--audit"]) is .Invalid
+    assert request(["-q", "--json"]) is .Invalid
+    assert request(["--unexpected"]) is .Invalid
+    assert request(["some-file"]) is .Invalid
+}
+
+test "the rehearsal has the same workload and a different disposition" {
+    provide { std.sys.Stdio.Capture } {
+        assert dispatch(request(["--dry-run", "-v"]))? == 0
+        let text = std.sys.Stdio.Capture.stdout_text()?
+        assert text.contains("24 instructions reduced to 0")
+        assert text.contains("Nothing rolled back successfully.")
+    }
+}

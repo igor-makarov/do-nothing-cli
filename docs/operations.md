@@ -37,7 +37,7 @@ do-nothing --json | jq -e '
 | Unsolicited bytes in a pipe | 0 | `do-nothing \| wc -c` |
 | Time from request to useful result | Unbounded | No useful result is scheduled |
 
-The first three objectives are release gates. The final one has an excellent
+The Blood tests cover the first three objectives. The final one has an excellent
 forecast and a very small sample of completed observations.
 
 ## Exit status

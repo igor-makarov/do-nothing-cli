@@ -107,3 +107,15 @@ test "reduction preserves every short program, including those we would refuse" 
         count *= 4
     }
 }
+
+test "the audit of file 42 shows the actual steps in reverse order" {
+    let r = run(Depth(3), .Commit)?
+    let slip = replay(r, 42)
+    assert slip.contains("    01   file        forward         42    43\n")
+    assert slip.contains("    02   file        exchange        43   178\n")
+    assert slip.contains("    03   file        backward       178   177\n")
+    assert slip.contains("    03   withdraw    forward        177   178\n")
+    assert slip.contains("    02   withdraw    exchange       178    43\n")
+    assert slip.contains("    01   withdraw    backward        43    42\n")
+    assert slip.ends_with("0 instructions committed.\n")
+}

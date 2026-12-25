@@ -1,0 +1,27 @@
+# dist inserts these steps before each native build.
+- name: Install Blood
+  uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
+  with:
+    version: '2026.12.18'
+    cache: 'false'
+- name: Target portable CPUs
+  shell: bash
+  run: echo 'BLOOD_CPU=generic' >> "$GITHUB_ENV"
+
+- name: Run the Blood suite and build both WebAssembly guests
+  if: matrix.targets[0] == 'x86_64-unknown-linux-gnu'
+  run: |
+    blood test --engine native --release --guard
+    sudo apt-get update
+    sudo apt-get install -y lld
+    blood run ci/ports.blood -- wasm
+- name: Build the Apple application libraries
+  if: matrix.targets[0] == 'aarch64-apple-darwin'
+  run: blood run ci/ports.blood -- apple
+- name: Include the embedding package in the signed release
+  if: matrix.targets[0] == 'aarch64-apple-darwin' || matrix.targets[0] == 'x86_64-unknown-linux-gnu'
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+  with:
+    name: artifacts-ports-${{ runner.os }}
+    path: target/ports/*.tar.gz
+    if-no-files-found: error

@@ -1,0 +1,13 @@
+// dist passes one target triple per invocation and packages the resulting file.
+pub fn main() fails { std.sys.IoError, std.sys.Nonzero, std.NotFound } {
+    provide { std.sys.Host } {
+        let target = std.os.env("CARGO_DIST_TARGET")?
+        if target == "aarch64-linux-android" { target = "android-arm64" }
+        let exe = if target.ends_with("-windows-msvc") { "do-nothing.exe" } else { "do-nothing" }
+        let cmd = std.sys.command("blood")
+        cmd.args = ["build", "nothing.main", "--release", "--target", move target, "-o", exe]
+        cmd.stdout = .Inherit
+        cmd.stderr = .Inherit
+        let _ = std.sys.Process.run(cmd)?
+    }
+}

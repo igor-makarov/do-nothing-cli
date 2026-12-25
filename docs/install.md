@@ -55,8 +55,8 @@ DO_NOTHING_CLI_UNMANAGED_INSTALL="$PWD/bin" sh "$script"
 ./bin/do-nothing --json
 ```
 
-The shell installer uses `sha256sum` or `shasum -a 256`. On Linux it can
-select the static musl archive when the host glibc is too old.
+On Linux the shell installer can select the static musl archive when the
+host glibc is too old.
 
 ### Windows
 
@@ -73,17 +73,17 @@ $env:DO_NOTHING_CLI_UNMANAGED_INSTALL = Join-Path $PWD "bin"
 .\bin\do-nothing.exe --json
 ```
 
-The PowerShell installer uses `Get-FileHash`. Each verified installer contains
-the expected archive digests. You can also verify any downloaded archive,
-`sha256.sum` or `dist-manifest.json` directly with the same `gh attestation verify`
-command. In a clean directory containing the full set of assets, verify the
-attestation of `sha256.sum` first, then run `sha256sum -c sha256.sum`.
+The commands above verify the installer script. To verify the executable archive
+itself, download it from the release and pass its filename to the same
+`gh attestation verify` command, or use mise with `attestations_since` enabled.
+Each native archive also has a `.sha256` checksum from dist.
 
 ### With a saved attestation
 
-Each release includes the signed `provenance.sigstore.json` bundle. If the
-attestation service is inaccessible, download the bundle alongside the asset
-and add `--bundle provenance.sigstore.json` to the verification command.
+For v0.1.0, download the included `provenance.sigstore.json` alongside the
+asset and add `--bundle provenance.sigstore.json` to the verification command.
+For later releases, use [`gh attestation download`](https://cli.github.com/manual/gh_attestation_download)
+while online and pass the downloaded bundle to `--bundle`.
 This verifies the certificate's repository name at signing time. Live verification
 also checks the current GitHub repository identity. A fully offline environment
 needs a separate trusted root as described in the [GitHub CLI manual](https://cli.github.com/manual/gh_attestation_verify).
