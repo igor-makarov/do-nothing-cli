@@ -35,9 +35,10 @@ signed assets.
    The Linux x64 job also runs the workspace tests with release optimizations
    and guards. The macOS archive targets Apple silicon.
 3. **Embed.** [ci/ports.py](../ci/ports.py) runs the two Wasm guests on Node,
-   and builds nine Apple library slices with Xcode. Each library must have the
-   expected architecture, generated header and public symbol. These targets
-   have no native desktop installer.
+   and builds nine Apple library slices with Xcode. The Apple silicon job
+   switches to Xcode 26.3 for those libraries and uploads them alongside the
+   macOS CLI archive. Each library must have the expected architecture,
+   generated header and public symbol. These targets have no desktop installer.
 4. **Stage.** The global dist pass receives every local manifest and archive.
    [ci/release.py](../ci/release.py) checks the complete inventory and the
    SHA-256 digests. [ci/installers.py](../ci/installers.py) gives the PowerShell

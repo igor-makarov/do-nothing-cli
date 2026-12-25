@@ -55,6 +55,14 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: python ci/release.py local
+      - name: Build and check the nine Apple application libraries
+        if: matrix.target == 'aarch64-apple-darwin'
+        # The macOS 15 image defaults to Xcode 16. watchOS devices need SDK 26.
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+        run: |
+          python ci/ports.py apple
+          mv target/ports/do-nothing-apple.tar.gz target/distrib/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: built-${{ matrix.target }}
@@ -65,15 +73,9 @@ jobs:
             target/distrib/*.sha256
             target/distrib/*-dist-manifest.json
 
-  ports:
+  wasm:
     needs: plan
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { family: wasm, runner: ubuntu-24.04 }
-          - { family: apple, runner: macos-26 }
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,19 +85,16 @@ jobs:
         with:
           python-version: '3.13'
       - run: python ci/setup.py blood
-      - if: matrix.family == 'wasm'
-        run: sudo apt-get update && sudo apt-get install -y lld
-      - env:
-          FAMILY: ${{ matrix.family }}
-        run: python ci/ports.py "$FAMILY"
+      - run: sudo apt-get update && sudo apt-get install -y lld
+      - run: python ci/ports.py wasm
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: built-${{ matrix.family }}
+          name: built-wasm
           if-no-files-found: error
           path: target/ports/*.tar.gz
 
   stage:
-    needs: [build, ports]
+    needs: [build, wasm]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
